@@ -18,6 +18,7 @@ import { isMarketId } from "@/platform/config/markets";
 import { withMarketPrefix } from "@/platform/config/market-path";
 import { getCapabilities } from "@/platform/registry";
 import {
+  authorProfile,
   buildCanonicalUrl,
   buildPageMetadata,
   buildWebSiteJsonLd,
@@ -126,6 +127,13 @@ async function HomeJsonLd() {
     name: siteName,
     url,
     description: "Furniture for slower days.",
+    author: {
+      name: authorProfile.name,
+      alternateName: authorProfile.alternateName,
+      jobTitle: authorProfile.jobTitle,
+      url: authorProfile.blogUrl,
+      sameAs: authorProfile.sameAs,
+    },
   });
   return <script {...jsonLdScriptProps(data)} />;
 }
