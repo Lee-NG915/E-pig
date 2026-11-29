@@ -114,7 +114,7 @@ scripts/
 - **Cloudflare Workers（独立保留路径）**：`pnpm preview` 可用 OpenNext/workerd 本地预览，`pnpm deploy` 发布；`wrangler.jsonc` 当前是 mock 配置，不等同于已验收的 Netlify 交易环境。CI 在 PR/main push 只跑质量门，CF 仅在 `main` 上手动 `workflow_dispatch` 发布。
 - **Standalone / Docker**：`next.config.ts` 输出 standalone；市场与 adapter 在运行时注入。容器构建与启动方式见 `Dockerfile`。
 - **沙箱限制**：没有真实库存扣减、税费、物流、正式收款、退款或真实售后工单；演示优惠和配送估算不构成真实商业政策。
-- **游客订单**：由 30 天签名 Cookie 授权，订单号不是访问凭证；清除 Cookie 或更换设备后无法恢复历史，没有账户或跨设备订单同步。
+- **游客与可选 GitHub 订单**：游客订单由 30 天签名 Cookie 授权，订单号不是访问凭证；配置可选 GitHub OAuth 后，登录态会将 `github_id` 与当前购物袋绑定到 `consumer_identities`，支持在 `/au/orders` 跨设备查看已绑定订单与详情。未配置 OAuth 时登录入口自动隐藏。
 
 ## AI 辅助开发工作流
 

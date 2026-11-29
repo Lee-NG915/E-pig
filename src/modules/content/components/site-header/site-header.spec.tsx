@@ -34,9 +34,16 @@ vi.mock("@/modules/cart/lib/cart-store", async (importOriginal) => ({
 }));
 beforeEach(() => {
   cart.lines = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue({ ok: true, json: async () => ({ enabled: true, signed_in: false }) }),
+  );
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 function renderHeader() {
   return render(
