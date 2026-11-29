@@ -19,6 +19,9 @@ describe("SiteFooter", () => {
     expect(screen.getByText(/© 2026 E-pig/)).toBeTruthy();
     expect(container.querySelector("#about")).not.toBeNull();
     expect(screen.getByRole("link", { name: "Privacy" }).getAttribute("href")).toBe("/sg/help/privacy");
+    const authorBlog = screen.getByRole("link", { name: "Color 手记" });
+    expect(authorBlog.getAttribute("href")).toBe("https://lee-ng915.github.io/cBlog/");
+    expect(authorBlog.getAttribute("rel")).toBe("me noopener");
     expect(container.querySelector('a[href="#"]')).toBeNull();
   });
 });

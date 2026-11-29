@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  authorProfile,
+  buildBlogJsonLd,
   buildCanonicalUrl,
   buildCollectionJsonLd,
   buildHreflangAlternates,
@@ -55,5 +57,41 @@ describe("seo helpers", () => {
     const alts = buildHreflangAlternates("/");
     expect(alts.map((a) => a.marketId).sort()).toEqual(["au", "sg", "us"]);
     expect(buildCanonicalUrl("sg", "/")).toBe("https://sg.e-pig.local/");
+  });
+
+  it("links WebSite and Blog JSON-LD to the author personal blog", () => {
+    const website = buildWebSiteJsonLd({
+      name: "E-pig",
+      url: "https://e-pig-au-sandbox.netlify.app/au",
+      author: {
+        name: authorProfile.name,
+        url: authorProfile.blogUrl,
+        sameAs: authorProfile.sameAs,
+      },
+    });
+    expect(website.author).toMatchObject({
+      "@type": "Person",
+      name: authorProfile.name,
+      url: "https://lee-ng915.github.io/cBlog/",
+    });
+
+    const blog = buildBlogJsonLd({
+      name: "E-pig Engineering Journal",
+      url: "https://e-pig-au-sandbox.netlify.app/au/blog",
+      sameAs: [authorProfile.blogUrl],
+      author: { name: authorProfile.name, url: authorProfile.blogUrl },
+      posts: [
+        {
+          headline: "Shopify Theme Merge",
+          description: "Safe three-way merge",
+          url: "https://lee-ng915.github.io/cBlog/posts/three-way-theme-merge/",
+          datePublished: "2026-11-01",
+          keywords: ["Shopify", "DTC"],
+        },
+      ],
+    });
+    expect(blog["@type"]).toBe("Blog");
+    expect(blog.sameAs).toEqual(["https://lee-ng915.github.io/cBlog/"]);
+    expect(blog.blogPost).toHaveLength(1);
   });
 });

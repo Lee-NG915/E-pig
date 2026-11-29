@@ -16,19 +16,26 @@ vi.mock("next/image", () => ({
 afterEach(cleanup);
 
 describe("BlogCard", () => {
-  it("renders the design content and accessible media metadata", () => {
-    render(<BlogCard post={blogPosts[0]} />);
-    expect(screen.getByRole("heading", { name: blogPosts[0].title })).toBeTruthy();
-    expect(screen.getByText(/Google · Trending · New/)).toBeTruthy();
-    expect(screen.getByText("22 April 2021")).toBeTruthy();
-    expect(screen.queryByText(/comments/)).toBeNull();
-    expect(screen.getByRole("img", { name: blogPosts[0].imageAlt })).toBeTruthy();
-    expect(screen.queryByText("Learn More")).toBeNull();
+  it("renders real cBlog article metadata and dofollow external link", () => {
+    const post = blogPosts[0];
+    render(<BlogCard post={post} />);
+
+    const heading = screen.getByRole("heading", { name: post.title });
+    expect(heading).toBeTruthy();
+    expect(screen.getByText(post.tags.join(" · "))).toBeTruthy();
+    expect(screen.getByText(post.publishedAt)).toBeTruthy();
+    expect(screen.getByRole("img", { name: post.imageAlt })).toBeTruthy();
+
+    const readLink = screen.getByRole("link", { name: /Read on Color 手记/i });
+    expect(readLink.getAttribute("href")).toBe(post.href);
+    expect(readLink.getAttribute("rel")).toBe("noopener");
+    expect(readLink.getAttribute("rel")).not.toContain("nofollow");
   });
 
-  it("can render a card without a NEW badge", () => {
-    render(<BlogCard post={{ ...blogPosts[0], isNew: false }} />);
-    expect(screen.queryByText("NEW")).toBeNull();
-    expect(screen.queryByText("Learn More")).toBeNull();
+  it("supports custom source labels without breaking link semantics", () => {
+    const post = { ...blogPosts[0], sourceLabel: "Personal Notes" };
+    render(<BlogCard post={post} />);
+    const readLink = screen.getByRole("link", { name: /Read on Personal Notes/i });
+    expect(readLink.getAttribute("href")).toBe(post.href);
   });
 });

@@ -45,11 +45,31 @@ export function buildCollectionJsonLd(
   };
 }
 
+export type PersonJsonLdInput = {
+  name: string;
+  alternateName?: string;
+  jobTitle?: string;
+  url?: string;
+  sameAs?: readonly string[];
+};
+
 export type WebSiteJsonLdInput = {
   name: string;
   url: string;
   description?: string;
+  author?: PersonJsonLdInput;
 };
+
+function buildPersonNode(author: PersonJsonLdInput): Record<string, unknown> {
+  return {
+    "@type": "Person",
+    name: author.name,
+    ...(author.alternateName ? { alternateName: author.alternateName } : {}),
+    ...(author.jobTitle ? { jobTitle: author.jobTitle } : {}),
+    ...(author.url ? { url: author.url } : {}),
+    ...(author.sameAs?.length ? { sameAs: [...author.sameAs] } : {}),
+  };
+}
 
 export function buildWebSiteJsonLd(input: WebSiteJsonLdInput): Record<string, unknown> {
   return {
@@ -58,6 +78,46 @@ export function buildWebSiteJsonLd(input: WebSiteJsonLdInput): Record<string, un
     name: input.name,
     url: input.url,
     description: input.description,
+    ...(input.author ? { author: buildPersonNode(input.author) } : {}),
+  };
+}
+
+export type BlogPostingJsonLdInput = {
+  headline: string;
+  description: string;
+  url: string;
+  datePublished: string;
+  keywords?: readonly string[];
+};
+
+export type BlogJsonLdInput = {
+  name: string;
+  url: string;
+  description?: string;
+  sameAs?: readonly string[];
+  author: PersonJsonLdInput;
+  posts: readonly BlogPostingJsonLdInput[];
+};
+
+export function buildBlogJsonLd(input: BlogJsonLdInput): Record<string, unknown> {
+  const authorNode = buildPersonNode(input.author);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: input.name,
+    url: input.url,
+    description: input.description,
+    ...(input.sameAs?.length ? { sameAs: [...input.sameAs] } : {}),
+    author: authorNode,
+    blogPost: input.posts.map((post) => ({
+      "@type": "BlogPosting",
+      headline: post.headline,
+      description: post.description,
+      url: post.url,
+      datePublished: post.datePublished,
+      ...(post.keywords?.length ? { keywords: post.keywords.join(", ") } : {}),
+      author: authorNode,
+    })),
   };
 }
 

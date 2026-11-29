@@ -7,11 +7,18 @@ import { CartSheetMount } from "@/modules/cart/components/cart-sheet-mount/cart-
 import { BlogList } from "@/modules/content/components/blog-list/blog-list";
 import { SiteFooter } from "@/modules/content/components/site-footer/site-footer";
 import { SiteHeader } from "@/modules/content/components/site-header/site-header";
-import { blogPosts } from "@/modules/content/lib/blog-posts";
+import { blogPosts, personalBlog } from "@/modules/content/lib/blog-posts";
 import { isMarketId } from "@/platform/config/markets";
 import { withMarketPrefix } from "@/platform/config/market-path";
 import { getCapabilities } from "@/platform/registry";
-import { buildCanonicalUrl, buildPageMetadata, siteName } from "@/platform/seo";
+import {
+  authorProfile,
+  buildBlogJsonLd,
+  buildCanonicalUrl,
+  buildPageMetadata,
+  jsonLdScriptProps,
+  siteName,
+} from "@/platform/seo";
 
 type BlogPageProps = { params: Promise<{ market: string }> };
 
@@ -21,10 +28,41 @@ export async function generateMetadata({ params }: BlogPageProps): Promise<Metad
 
   const path = withMarketPrefix(marketParam, "/blog");
   return buildPageMetadata({
-    title: `Blog | ${siteName}`,
-    description: "Ideas, stories and practical notes for slower days at home.",
+    title: `Blog · ${personalBlog.name} | ${siteName}`,
+    description:
+      "Selected DTC storefront engineering notes on Shopify, Next.js architecture, design systems, performance, and observability from Color 手记.",
     canonicalUrl: buildCanonicalUrl(marketParam, path),
+    authors: [{ name: authorProfile.name, url: authorProfile.blogUrl }],
   });
+}
+
+async function BlogJsonLd() {
+  await connection();
+  const { market } = getCapabilities();
+  if (!isMarketId(market.id)) return null;
+  const url = buildCanonicalUrl(market.id, withMarketPrefix(market.id, "/blog"));
+  const data = buildBlogJsonLd({
+    name: `${siteName} Engineering Journal · ${personalBlog.name}`,
+    url,
+    description:
+      "Curated DTC independent site architecture, Shopify, Next.js performance, design system, and observability notes.",
+    sameAs: [authorProfile.blogUrl, personalBlog.hubUrl],
+    author: {
+      name: authorProfile.name,
+      alternateName: authorProfile.alternateName,
+      jobTitle: authorProfile.jobTitle,
+      url: authorProfile.blogUrl,
+      sameAs: authorProfile.sameAs,
+    },
+    posts: blogPosts.map((post) => ({
+      headline: post.title,
+      description: post.description,
+      url: post.href,
+      datePublished: post.publishedDateIso,
+      keywords: post.tags,
+    })),
+  });
+  return <script {...jsonLdScriptProps(data)} />;
 }
 
 async function MarketChrome() {
@@ -40,6 +78,7 @@ function HeaderSkeleton() {
 export default function BlogPage() {
   return (
     <div className="min-h-screen">
+      <Suspense fallback={null}><BlogJsonLd /></Suspense>
       <Suspense fallback={<HeaderSkeleton />}><MarketChrome /></Suspense>
       <main><BlogList posts={blogPosts} /></main>
       <SiteFooter />

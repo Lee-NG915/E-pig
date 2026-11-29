@@ -1,4 +1,5 @@
 export {
+  authorProfile,
   defaultDescription,
   siteName,
   titleMaxLength,
@@ -7,11 +8,15 @@ export {
 } from "./config";
 export { buildPageMetadata, type PageMetadataInput } from "./metadata";
 export {
+  buildBlogJsonLd,
   buildProductJsonLd,
   buildCollectionJsonLd,
   buildWebSiteJsonLd,
   jsonLdScriptProps,
   serializeForInlineScript,
+  type BlogJsonLdInput,
+  type BlogPostingJsonLdInput,
+  type PersonJsonLdInput,
   type ProductJsonLdInput,
   type CollectionJsonLdInput,
   type WebSiteJsonLdInput,

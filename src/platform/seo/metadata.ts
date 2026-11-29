@@ -13,6 +13,7 @@ export type PageMetadataInput = {
   description?: string;
   canonicalUrl?: string;
   noIndex?: boolean;
+  authors?: Array<{ name: string; url?: string }>;
 };
 
 export function buildPageMetadata(input: PageMetadataInput): Metadata {
@@ -25,6 +26,7 @@ export function buildPageMetadata(input: PageMetadataInput): Metadata {
   return {
     title,
     description,
+    authors: input.authors,
     alternates: input.canonicalUrl
       ? { canonical: input.canonicalUrl }
       : undefined,
