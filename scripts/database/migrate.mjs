@@ -6,7 +6,8 @@ neonConfig.webSocketConstructor = WebSocket;
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
 try {
   await pool.query(await readFile(new URL("./001-commerce.sql", import.meta.url), "utf8"));
-  console.log("Commerce schema migration complete");
+  await pool.query(await readFile(new URL("./004-consumer-identities.sql", import.meta.url), "utf8"));
+  console.log("Commerce and consumer identity schema migration complete");
 } catch {
   console.error("Commerce migration failed; check database connectivity and migration permissions");
   process.exitCode = 1;

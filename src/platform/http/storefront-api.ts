@@ -21,6 +21,16 @@ const cartInput = z.discriminatedUnion("action", [
 export type StorefrontApiDependencies = {
   market: string; origin: string; cookieSecret: string; secure: boolean; checkoutEnabled: boolean;
   getCommerce(): { cart: CartPort; checkout: CheckoutPort; orders: OrderPort };
+  /**
+   * 可选副作用：checkout 成功创建后，把当前登录消费者身份绑定到该购物车。
+   * 绑定失败不影响 checkout 主流程（可降级副作用）。
+   */
+  bindConsumerIdentity?(cartId: string, request: Request): Promise<void>;
+  /**
+   * 可选身份解析：当消费者已登录 GitHub 时返回绑定到该主体的 cartId 列表；
+   * 未登录或未启用消费者登录时返回 null（退回游客 Cookie 归属校验）。
+   */
+  listConsumerCartIds?(request: Request): Promise<string[] | null>;
 };
 export type StorefrontResource = "cart" | "checkout" | "orders";
 const headers = { "Cache-Control": "private, no-store, max-age=0", Vary: "Cookie", "X-Content-Type-Options": "nosniff" };
@@ -88,12 +98,24 @@ export function createStorefrontApi(deps: StorefrontApiDependencies) {
         if (!cartId) response.cookies.set(cartCookieName(market), signCartCookie(ownedId, market, deps.cookieSecret), { httpOnly: true, secure: deps.secure, sameSite: "lax", path: "/", maxAge: CART_COOKIE_MAX_AGE });
         return response;
       }
-      if (!cartId) throw new AppError("unauthorized", "Your bag session has expired. Add an item to start again.", { publicMessage: "This browser no longer has an active bag. Add an item to start again; previous orders require their original browser credential." });
       if (resource === "orders") {
         if (request.method !== "GET") return privateJson({ error: { kind: "validation", message: "Method not allowed" } }, 405);
+        const consumerCartIds = deps.listConsumerCartIds ? await deps.listConsumerCartIds(request) : null;
+        if (!cartId && consumerCartIds === null) {
+          throw new AppError("unauthorized", "Your bag session has expired. Add an item to start again.", {
+            publicMessage: "This browser no longer has an active bag. Add an item to start again; sign in with GitHub or use the original checkout browser to view previous orders.",
+          });
+        }
         const port = deps.getCommerce().orders;
-        return privateJson(resourceId ? { order: await port.get(cartId, id.parse(resourceId)) } : { orders: await port.list(cartId) });
+        if (consumerCartIds !== null) {
+          const ownedCartIds = [...new Set([...(cartId ? [cartId] : []), ...consumerCartIds])];
+          return privateJson(resourceId
+            ? { order: await port.getByCartIds(ownedCartIds, id.parse(resourceId)) }
+            : { orders: await port.listByCartIds(ownedCartIds) });
+        }
+        return privateJson(resourceId ? { order: await port.get(cartId!, id.parse(resourceId)) } : { orders: await port.list(cartId!) });
       }
+      if (!cartId) throw new AppError("unauthorized", "Your bag session has expired. Add an item to start again.", { publicMessage: "This browser no longer has an active bag. Add an item to start again; previous orders require their original browser credential." });
       if (!checkoutEnabled) throw new AppError("upstream", "Sandbox checkout is not configured", { publicMessage: market === "au" ? "Sandbox payment is not available yet. Your bag is saved." : "Sandbox payment is available in the Australian store only." });
       const port = deps.getCommerce().checkout;
       if (resourceId) {
@@ -105,7 +127,15 @@ export function createStorefrontApi(deps: StorefrontApiDependencies) {
       if (request.method !== "POST") return privateJson({ error: { kind: "not_found", message: "Choose a checkout to view." } }, 404);
       const body = checkoutInputSchema.extend({ idempotencyKey: requestKey }).parse(await jsonInput(request));
       const { idempotencyKey, ...input } = body;
-      return privateJson({ checkout: await port.start(cartId, input, { idempotencyKey }) });
+      const checkout = await port.start(cartId, input, { idempotencyKey });
+      if (deps.bindConsumerIdentity) {
+        try {
+          await deps.bindConsumerIdentity(cartId, request);
+        } catch (bindError) {
+          console.error(JSON.stringify({ level: "warn", event: "consumer.bind_failed", cartId, error: String(bindError) }));
+        }
+      }
+      return privateJson({ checkout });
     } catch (error) { return apiError(error); }
   };
 }

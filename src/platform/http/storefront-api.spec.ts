@@ -8,14 +8,17 @@ const origin = "https://sandbox.example.test";
 const secret = "test-cookie-secret-32-characters-minimum";
 const id = "e87cd5ec-2cea-49cf-ad35-5159c8830478";
 const cart: Cart = { id, market: "au", revision: 0, lines: [], subtotal: { amount: 0, currency: "AUD" } };
-function fixture(configuredOrigin = origin) {
+function fixture(
+  configuredOrigin = origin,
+  overrides: Partial<Pick<StorefrontApiDependencies, "bindConsumerIdentity" | "listConsumerCartIds">> = {},
+) {
   const ports = {
     cart: { createCart: vi.fn().mockResolvedValue(cart), findCartByCreationKey: vi.fn().mockResolvedValue(null), hasMutation: vi.fn().mockResolvedValue(false), getCart: vi.fn().mockResolvedValue(cart), addItem: vi.fn().mockResolvedValue(cart), addItems: vi.fn().mockResolvedValue(cart), updateItem: vi.fn().mockResolvedValue(cart), removeItem: vi.fn(), applyCoupon: vi.fn().mockResolvedValue(cart) },
     checkout: { start: vi.fn(), get: vi.fn(), reconcile: vi.fn(), cancel: vi.fn() },
-    orders: { list: vi.fn().mockResolvedValue([]), get: vi.fn() },
+    orders: { list: vi.fn().mockResolvedValue([]), listByCartIds: vi.fn().mockResolvedValue([]), get: vi.fn(), getByCartIds: vi.fn() },
   };
   const getCommerce = vi.fn(() => ports);
-  const dependencies: StorefrontApiDependencies = { market: "au", origin: configuredOrigin, cookieSecret: secret, secure: true, checkoutEnabled: true, getCommerce };
+  const dependencies: StorefrontApiDependencies = { market: "au", origin: configuredOrigin, cookieSecret: secret, secure: true, checkoutEnabled: true, getCommerce, ...overrides };
   return { ...ports, getCommerce, api: createStorefrontApi(dependencies) };
 }
 function request(method = "GET", body?: unknown, cookie?: string, suppliedOrigin = origin) {
@@ -218,5 +221,51 @@ describe("storefront HTTP boundary", () => {
     const response = await api(request("GET", undefined, signCartCookie(id, "au", secret)), "au", "checkout", "c1");
     expect(response.status).toBe(503);
     expect(JSON.stringify(await response.json())).not.toContain("secret provider");
+  });
+  it("allows signed-in consumers to read bound orders and order details without a guest cart cookie", async () => {
+    const boundOrder = { id: "ord-1", cartId: "bound-cart" };
+    const { api, orders } = fixture(origin, {
+      listConsumerCartIds: vi.fn().mockResolvedValue(["bound-cart"]),
+    });
+    orders.listByCartIds.mockResolvedValue([boundOrder]);
+    orders.getByCartIds.mockResolvedValue(boundOrder);
+
+    const listRes = await api(request("GET"), "au", "orders");
+    expect(listRes.status).toBe(200);
+    expect(await listRes.json()).toEqual({ orders: [boundOrder] });
+    expect(orders.listByCartIds).toHaveBeenCalledWith(["bound-cart"]);
+
+    const detailRes = await api(request("GET"), "au", "orders", "ord-1");
+    expect(detailRes.status).toBe(200);
+    expect(await detailRes.json()).toEqual({ order: boundOrder });
+    expect(orders.getByCartIds).toHaveBeenCalledWith(["bound-cart"], "ord-1");
+  });
+  it("merges current guest cart and bound consumer carts without duplicates", async () => {
+    const { api, orders } = fixture(origin, {
+      listConsumerCartIds: vi.fn().mockResolvedValue(["bound-cart", id]),
+    });
+    const token = signCartCookie(id, "au", secret);
+    const res = await api(request("GET", undefined, token), "au", "orders");
+    expect(res.status).toBe(200);
+    expect(orders.listByCartIds).toHaveBeenCalledWith([id, "bound-cart"]);
+  });
+  it("binds consumer identity on checkout start and degrades safely if binding fails", async () => {
+    const bindConsumerIdentity = vi.fn().mockRejectedValueOnce(new Error("db hiccup"));
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { api, checkout } = fixture(origin, { bindConsumerIdentity });
+    checkout.start.mockResolvedValue({ id: "chk-1", status: "open" });
+    const token = signCartCookie(id, "au", secret);
+    const body = {
+      revision: 1,
+      expectedTotal: { amount: 100, currency: "AUD" },
+      contact: { name: "Test Guest", email: "guest@example.com" },
+      address: { line1: "1 Test St", city: "Sydney", state: "NSW", postalCode: "2000", country: "AU" },
+      idempotencyKey: add.idempotencyKey,
+    };
+    const res = await api(request("POST", body, token), "au", "checkout");
+    expect(res.status).toBe(200);
+    expect(bindConsumerIdentity).toHaveBeenCalledTimes(1);
+    expect(bindConsumerIdentity.mock.calls[0][0]).toBe(id);
+    errorSpy.mockRestore();
   });
 });

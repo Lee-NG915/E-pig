@@ -3,7 +3,7 @@ import "server-only";
 import { createMockCartAdapter } from "@/adapters/commerce/mock/cart";
 import { createMockCatalogAdapter } from "@/adapters/commerce/mock/catalog";
 import { createPostgresCommerce } from "@/adapters/commerce/postgres/commerce";
-import { createCommercePool } from "@/adapters/commerce/postgres/pool";
+import { createCommercePool, type CommercePool } from "@/adapters/commerce/postgres/pool";
 import { createStripePaymentAdapter } from "@/adapters/payment/stripe/payment";
 import type { PaymentPort } from "@/core/contracts/capabilities/payment";
 import type { CatalogPort } from "@/core/contracts/commerce/catalog";
@@ -72,10 +72,26 @@ function unavailable(): never {
   throw new AppError("upstream", "Sandbox service is not configured", { publicMessage: "Sandbox checkout is not available yet. Please try again later." });
 }
 let commerceCache: ReturnType<typeof createPostgresCommerce> | undefined;
+let commercePoolCache: CommercePool | undefined;
 let paymentCache: PaymentPort | undefined;
 export function isCheckoutEnabled(): boolean {
   return env.MARKET === "au" && env.COMMERCE_ADAPTER === "postgres"
     && Boolean(env.DATABASE_URL && env.CART_COOKIE_SECRET && env.APP_ORIGIN && env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET);
+}
+export function isGitHubAuthEnabled(): boolean {
+  return Boolean(
+    env.GITHUB_CLIENT_ID
+      && env.GITHUB_CLIENT_SECRET
+      && env.GITHUB_OAUTH_REDIRECT_URL
+      && env.CONSUMER_SESSION_SECRET,
+  );
+}
+export function getCommercePool(): CommercePool {
+  if (commercePoolCache) return commercePoolCache;
+  if (!env.DATABASE_URL) {
+    throw new AppError("upstream", "Commerce database is not configured");
+  }
+  return commercePoolCache = createCommercePool(env.DATABASE_URL);
 }
 export function getPayment(): PaymentPort {
   if (paymentCache) return paymentCache;
@@ -86,7 +102,7 @@ export function getCommerce() {
   if (commerceCache) return commerceCache;
   if (env.COMMERCE_ADAPTER !== "postgres" || !env.DATABASE_URL || !env.CART_COOKIE_SECRET || !env.APP_ORIGIN) return unavailable();
   const { catalog, market } = getCapabilities();
-  return commerceCache = createPostgresCommerce({ pool: createCommercePool(env.DATABASE_URL), catalog, market, payment: getPayment(), origin: env.APP_ORIGIN });
+  return commerceCache = createPostgresCommerce({ pool: getCommercePool(), catalog, market, payment: getPayment(), origin: env.APP_ORIGIN });
 }
 
 export function getIntegrations(): Integrations {

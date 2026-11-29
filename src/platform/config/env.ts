@@ -24,6 +24,12 @@ export const serverEnvSchema = {
   COMMERCE_ADAPTER: z.enum(["mock", "postgres"]).default("mock"),
   DATABASE_URL: z.url().refine(value => /^postgres(?:ql)?:\/\//.test(value), "Use a Postgres connection URL").optional(),
   CART_COOKIE_SECRET: z.string().min(32).optional(),
+  /** GitHub OAuth for consumer sign-in. Optional so mock/guest deployments still start. */
+  GITHUB_CLIENT_ID: z.string().min(1).optional(),
+  GITHUB_CLIENT_SECRET: z.string().min(1).optional(),
+  GITHUB_OAUTH_REDIRECT_URL: z.url().optional(),
+  /** HMAC secret for the consumer session cookie; >=32 chars when GitHub OAuth is used. */
+  CONSUMER_SESSION_SECRET: z.string().min(32).optional(),
   APP_ORIGIN: z.url().refine(value => {
     const url = new URL(value);
     return !url.username && !url.password && url.pathname === "/" && !url.search && !url.hash
@@ -52,6 +58,10 @@ export const env = createEnv({
     LOG_LEVEL: process.env.LOG_LEVEL,
     DATABASE_URL: process.env.DATABASE_URL,
     CART_COOKIE_SECRET: process.env.CART_COOKIE_SECRET,
+    GITHUB_CLIENT_ID: process.env.GITHUB_CLIENT_ID,
+    GITHUB_CLIENT_SECRET: process.env.GITHUB_CLIENT_SECRET,
+    GITHUB_OAUTH_REDIRECT_URL: process.env.GITHUB_OAUTH_REDIRECT_URL,
+    CONSUMER_SESSION_SECRET: process.env.CONSUMER_SESSION_SECRET,
     APP_ORIGIN: process.env.APP_ORIGIN,
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,

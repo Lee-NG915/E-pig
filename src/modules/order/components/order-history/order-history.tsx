@@ -36,9 +36,9 @@ export function OrderHistory({
   return (
     <div className="space-y-6">
       <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-        Orders are available in the browser where you checked out for up to 30
-        days. Keep its cookies; clearing them or switching devices removes
-        access to this guest history.
+        Guest orders stay available in the browser where you checked out for up
+        to 30 days. Sign in with GitHub to keep orders bound to your account and
+        view them across devices.
       </p>
       <Button
         variant="outline"

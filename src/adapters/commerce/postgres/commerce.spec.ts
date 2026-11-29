@@ -480,6 +480,10 @@ describe("durable sandbox commerce (actual PostgreSQL SQL)", () => {
     const other = await app.cart.createCart({ idempotencyKey: key() });
     expect(await app.orders.list(other.id)).toEqual([]);
     await expect(app.orders.get(other.id, orders[0].id)).rejects.toMatchObject({ kind: "not_found" });
+    expect(await app.orders.listByCartIds([])).toEqual([]);
+    expect(await app.orders.listByCartIds([other.id, cart.id, cart.id])).toHaveLength(1);
+    expect((await app.orders.getByCartIds([other.id, cart.id], orders[0].id)).id).toBe(orders[0].id);
+    await expect(app.orders.getByCartIds([other.id], orders[0].id)).rejects.toMatchObject({ kind: "not_found" });
     const cleared = await app.cart.getCart(cart.id); expect(cleared.lines).toEqual([]); expect(cleared.revision).toBe(cart.revision + 1);
     session.status = "expired"; session.paid = false;
     expect((await app.checkout.reconcile(cart.id, checkout.id)).status).toBe("paid");
