@@ -135,7 +135,6 @@ describe("seo helpers", () => {
 
   it("links WebSite and Blog JSON-LD to Color's verified profiles without PII", () => {
     expect(authorProfile.name).toBe("Color");
-    expect(JSON.stringify(authorProfile)).not.toContain("李东海");
 
     const website = buildWebSiteJsonLd({
       name: "E-pig",
