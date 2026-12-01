@@ -37,6 +37,7 @@ export const serverEnvSchema = {
   }, "Use an HTTPS origin, or http://localhost for local testing").optional(),
   STRIPE_SECRET_KEY: z.string().startsWith("sk_test_").optional(),
   STRIPE_WEBHOOK_SECRET: z.string().startsWith("whsec_").optional(),
+  GOOGLE_SITE_VERIFICATION: z.string().min(1).optional(),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
 } as const;
 
@@ -45,7 +46,10 @@ export const serverEnvSchema = {
  * 永远不要把 server secret 加进 NEXT_PUBLIC_*。
  */
 export const clientEnvSchema = {
-  // NEXT_PUBLIC_BASE_URL: z.url().optional(),
+  NEXT_PUBLIC_GTM_ID: z
+    .string()
+    .regex(/^(?:GTM-[A-Z0-9]+|disabled|false)$/, "Use a GTM-XXXXXXX container ID or 'disabled'")
+    .optional(),
 } as const;
 
 export const env = createEnv({
@@ -67,6 +71,8 @@ export const env = createEnv({
       (process.env.URL?.startsWith("https://") ? process.env.URL.replace(/\/$/, "") : undefined),
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
+    GOOGLE_SITE_VERIFICATION: process.env.GOOGLE_SITE_VERIFICATION,
+    NEXT_PUBLIC_GTM_ID: process.env.NEXT_PUBLIC_GTM_ID,
   },
 });
 

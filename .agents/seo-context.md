@@ -22,3 +22,7 @@
   3. Breathable `CloudCell` foam airflow vs heat retention & partner motion isolation
   4. Honest sandbox checkout boundary (Stripe test cards only, zero real payment or physical dispatch)
 - **Product-Led Interactive Tool**: `/[market]/compare` (side-by-side variant dimensions, materials, availability, and market pricing)
+
+## Search Console & Analytics Telemetry
+- **Google Tag Manager**: Container `GTM-K3NNHTWS` injected asynchronously in `<head>` (plus `<body>` `<noscript>` fallback for Google Search Console 1-click GTM ownership verification) during `NODE_ENV=production` builds; skipped by default in local `development`/`test` unless `NEXT_PUBLIC_GTM_ID` is explicitly set.
+- **Google Search Console Meta Hook**: Optional `GOOGLE_SITE_VERIFICATION` env var supported in `src/app/layout.tsx` alongside GTM ownership verification.
