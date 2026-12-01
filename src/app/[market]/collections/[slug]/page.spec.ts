@@ -1,7 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/server", () => ({ connection: vi.fn().mockResolvedValue(undefined) }));
-vi.mock("@/platform/registry", () => ({ getCapabilities: () => ({ catalog: { listCollections: async () => [{ handle: "sofas", title: "Sofas" }] } }) }));
+vi.mock("@/platform/registry", () => ({
+  getCapabilities: () => ({
+    catalog: {
+      listCollections: async () => [
+        { handle: "sofas", title: "Sofas" },
+        { handle: "coming-soon", title: "Coming Soon" },
+      ],
+    },
+  }),
+}));
 
 import { generateMetadata } from "./page";
 
@@ -12,8 +21,11 @@ describe("collection query metadata", () => {
     expect(result.alternates?.canonical).toBe("https://au.e-pig.local/au/collections/sofas");
   });
 
-  it("keeps the plain collection indexable", async () => {
+  it("keeps the plain collection indexable and marks coming-soon empty placeholder noindex", async () => {
     const result = await generateMetadata({ params: Promise.resolve({ market: "au", slug: "sofas" }), searchParams: Promise.resolve({}) });
     expect(result.robots).toBeUndefined();
+
+    const comingSoon = await generateMetadata({ params: Promise.resolve({ market: "au", slug: "coming-soon" }), searchParams: Promise.resolve({}) });
+    expect(comingSoon.robots).toEqual({ index: false, follow: false });
   });
 });

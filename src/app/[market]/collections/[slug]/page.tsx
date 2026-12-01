@@ -13,6 +13,7 @@ import {
   parseProductListQuery,
   type ProductListSearchParams,
 } from "@/modules/catalog/lib/plp-query";
+import { getCategorySeoGeoProfile } from "@/modules/catalog/lib/seo-geo-copy";
 import { SiteFooter } from "@/modules/content/components/site-footer/site-footer";
 import { SiteHeader } from "@/modules/content/components/site-header/site-header";
 import { pickRelatedCollections } from "@/modules/content/lib/related-collections";
@@ -20,12 +21,14 @@ import { isMarketId } from "@/platform/config/markets";
 import { withMarketPrefix } from "@/platform/config/market-path";
 import { getCapabilities } from "@/platform/registry";
 import {
-  buildCanonicalUrl,
+  buildBreadcrumbJsonLd,
   buildCollectionJsonLd,
+  buildFaqJsonLd,
   buildPageMetadata,
   jsonLdScriptProps,
   siteName,
 } from "@/platform/seo";
+import { buildRuntimeCanonicalUrl } from "@/platform/seo/server-origin";
 
 type CollectionPageProps = {
   params: Promise<{ market: string; slug: string }>;
@@ -55,17 +58,19 @@ export async function generateMetadata({
     });
   }
 
+  const seoProfile = getCategorySeoGeoProfile(slug, collection.title);
   const path = withMarketPrefix(marketParam, `/collections/${slug}`);
   return buildPageMetadata({
-    title: `${collection.title} | ${siteName}`,
-    description: `Shop ${collection.title} — furniture for slower days.`,
-    canonicalUrl: buildCanonicalUrl(marketParam, path),
-    // 筛选、排序和无效查询均指向规范集合页，不单独索引。
-    noIndex: Boolean(query.sort || query.hasFilters || query.issues.length),
+    title: `${collection.title} — Apartment Furniture | ${siteName}`,
+    description: seoProfile.metaDescription,
+    canonicalUrl: buildRuntimeCanonicalUrl(marketParam, path),
+    // 筛选、排序、空即将上线页和无效查询均不单独索引。
+    noIndex: Boolean(
+      slug === "coming-soon" || query.sort || query.hasFilters || query.issues.length,
+    ),
   });
 }
 
-/** request-time 边界：解析当前 market 并挂载站点 header + 单一购物车抽屉。 */
 async function MarketChrome() {
   await connection();
   const { market } = getCapabilities();
@@ -78,10 +83,6 @@ async function MarketChrome() {
   );
 }
 
-/**
- * request-time 边界：params/searchParams 与列表取数均在 Suspense 内完成。
- * ProductCard 需要 CartMarketProvider；CartSheet 已由 MarketChrome 单挂载，这里只提供 market context。
- */
 async function CollectionProductList({
   params,
   searchParams,
@@ -101,20 +102,48 @@ async function CollectionProductList({
   }
   const { collections, collection, products, sort, filters, availableColours, issues } = listing;
   const relatedCollections = pickRelatedCollections(collections, slug, market.id);
-  const canonicalPath = withMarketPrefix(market.id, `/collections/${slug}`);
-  const jsonLd =
-    isMarketId(market.id) &&
-    buildCollectionJsonLd({
-      name: collection.title,
-      description: `Shop ${collection.title}`,
-      url: buildCanonicalUrl(market.id, canonicalPath),
-    });
+  const seoProfile = getCategorySeoGeoProfile(slug, collection.title);
+  const canonicalUrl = buildRuntimeCanonicalUrl(
+    market.id,
+    withMarketPrefix(market.id, `/collections/${slug}`),
+  );
+  const homeUrl = buildRuntimeCanonicalUrl(
+    market.id,
+    withMarketPrefix(market.id, "/"),
+  );
+
+  const collectionJsonLd = isMarketId(market.id)
+    ? buildCollectionJsonLd({
+        name: collection.title,
+        description: seoProfile.metaDescription,
+        url: canonicalUrl,
+        items: products.map((item) => ({
+          name: item.name,
+          url: buildRuntimeCanonicalUrl(
+            market.id,
+            withMarketPrefix(market.id, `/products/${item.slug}`),
+          ),
+        })),
+      })
+    : null;
+  const breadcrumbJsonLd = isMarketId(market.id)
+    ? buildBreadcrumbJsonLd([
+        { name: "Home", url: homeUrl },
+        { name: collection.title, url: canonicalUrl },
+      ])
+    : null;
+  const faqJsonLd =
+    isMarketId(market.id) && issues.length === 0
+      ? buildFaqJsonLd(seoProfile.faqs)
+      : null;
 
   return (
     <CartMarketProvider
       market={{ id: market.id, currency: market.currency }}
     >
-      {jsonLd ? <script {...jsonLdScriptProps(jsonLd)} /> : null}
+      {collectionJsonLd ? <script {...jsonLdScriptProps(collectionJsonLd)} /> : null}
+      {breadcrumbJsonLd ? <script {...jsonLdScriptProps(breadcrumbJsonLd)} /> : null}
+      {faqJsonLd ? <script {...jsonLdScriptProps(faqJsonLd)} /> : null}
       <ProductList
         products={products}
         collection={collection}

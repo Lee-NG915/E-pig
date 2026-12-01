@@ -16,7 +16,15 @@ describe("market proxy", () => {
 
     // Netlify imports the proxy bundle without request-time environment values.
     const { proxy } = await import("./proxy");
-    for (const path of ["/api", "/api/payments/stripe", "/api/au/cart", "/api/sg/orders"]) {
+    for (const path of [
+      "/api",
+      "/api/payments/stripe",
+      "/api/au/cart",
+      "/api/sg/orders",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/llms.txt",
+    ]) {
       const response = await proxy(new NextRequest(`https://store.test${path}`));
       expect(response.headers.get("location")).toBeNull();
       expect(response.headers.get("x-middleware-next")).toBe("1");

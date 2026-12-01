@@ -8,7 +8,14 @@ import { SiteHeader } from "@/modules/content/components/site-header/site-header
 import { SiteFooter } from "@/modules/content/components/site-footer/site-footer";
 import { isMarketId } from "@/platform/config/markets";
 import { getCapabilities } from "@/platform/registry";
+import type { Metadata } from "next";
 import type { ProductListItem } from "@/core/contracts/commerce/catalog";
+
+export const metadata: Metadata = {
+  title: "Search catalog | E-pig",
+  description: "Search E-pig sofas, mattresses, bedroom, and outdoor furniture.",
+  robots: { index: false, follow: true },
+};
 type Props = { params: Promise<{ market: string }>; searchParams: Promise<{ q?: string | string[] }> };
 async function Chrome() { await connection(); const { market } = getCapabilities(); return <CartSheetMount market={market}><SiteHeader /></CartSheetMount>; }
 async function Results({ params, searchParams }: Props) {

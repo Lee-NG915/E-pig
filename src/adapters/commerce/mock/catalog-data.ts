@@ -32,7 +32,7 @@ export type MockProductRecord = {
   priceByMarket: Record<MarketId, number>;
   compareAtByMarket?: Partial<Record<MarketId, number>>;
   source: {
-    vendor: "Koala";
+    vendor: "E-pig";
     collection: string;
     scrapedAt: string;
   };
@@ -55,13 +55,13 @@ function dedupeById(products: MockProductRecord[]): MockProductRecord[] {
   const unique: MockProductRecord[] = [];
   for (const product of products) {
     if (seen.has(product.id)) continue;
-    if (product.source.vendor !== "Koala") {
+    if (product.source.vendor !== "E-pig") {
       throw new Error(`Unexpected fixture vendor for ${product.id}: ${product.source.vendor}`);
     }
     seen.add(product.id);
     unique.push({
       ...product,
-      source: { ...product.source, vendor: "Koala" },
+      source: { ...product.source, vendor: "E-pig" },
     });
   }
   return unique;

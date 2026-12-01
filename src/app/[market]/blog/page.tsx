@@ -14,11 +14,11 @@ import { getCapabilities } from "@/platform/registry";
 import {
   authorProfile,
   buildBlogJsonLd,
-  buildCanonicalUrl,
   buildPageMetadata,
   jsonLdScriptProps,
   siteName,
 } from "@/platform/seo";
+import { buildRuntimeCanonicalUrl } from "@/platform/seo/server-origin";
 
 type BlogPageProps = { params: Promise<{ market: string }> };
 
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: BlogPageProps): Promise<Metad
     title: `Blog · ${personalBlog.name} | ${siteName}`,
     description:
       "Selected DTC storefront engineering notes on Shopify, Next.js architecture, design systems, performance, and observability from Color 手记.",
-    canonicalUrl: buildCanonicalUrl(marketParam, path),
+    canonicalUrl: buildRuntimeCanonicalUrl(marketParam, path),
     authors: [{ name: authorProfile.name, url: authorProfile.blogUrl }],
   });
 }
@@ -40,16 +40,15 @@ async function BlogJsonLd() {
   await connection();
   const { market } = getCapabilities();
   if (!isMarketId(market.id)) return null;
-  const url = buildCanonicalUrl(market.id, withMarketPrefix(market.id, "/blog"));
+  const url = buildRuntimeCanonicalUrl(market.id, withMarketPrefix(market.id, "/blog"));
   const data = buildBlogJsonLd({
     name: `${siteName} Engineering Journal · ${personalBlog.name}`,
     url,
     description:
       "Curated DTC independent site architecture, Shopify, Next.js performance, design system, and observability notes.",
-    sameAs: [authorProfile.blogUrl, personalBlog.hubUrl],
+    sameAs: [...authorProfile.sameAs, personalBlog.hubUrl],
     author: {
       name: authorProfile.name,
-      alternateName: authorProfile.alternateName,
       jobTitle: authorProfile.jobTitle,
       url: authorProfile.blogUrl,
       sameAs: authorProfile.sameAs,

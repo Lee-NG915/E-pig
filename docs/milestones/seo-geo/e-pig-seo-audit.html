@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-pig DTC 独立站 SEO &amp; GEO 治理审计报告 (Issue #7)</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #171a23;
+      --surface-2: #1f2430;
+      --border: #2b3245;
+      --text: #eef2ff;
+      --muted: #9aa4bf;
+      --accent: #6366f1;
+      --p1: #ef4444;
+      --p1-bg: rgba(239, 68, 68, 0.12);
+      --p2: #f59e0b;
+      --p2-bg: rgba(245, 158, 11, 0.12);
+      --p3: #10b981;
+      --p3-bg: rgba(16, 185, 129, 0.12);
+      --info: #38bdf8;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-2: #f1f5f9;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #4f46e5;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 32px 20px 64px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.3; }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+    .verdict-box {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent);
+      font-size: 15px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .kpi .num { font-size: 28px; font-weight: 800; }
+    .kpi .lbl { font-size: 13px; color: var(--muted); }
+    .num.p1 { color: var(--p1); }
+    .num.p2 { color: var(--p2); }
+    .num.p3 { color: var(--p3); }
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+    .section h2 {
+      margin: 0 0 16px;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .role-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .role-card h3 { margin: 0 0 12px; font-size: 16px; }
+    .role-card ul { margin: 0; padding-left: 20px; }
+    .role-card li { margin-bottom: 8px; font-size: 14px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--surface-2);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-p1, .badge-fail, .badge-blocked { background: var(--p1-bg); color: var(--p1); }
+    .badge-p2, .badge-warn { background: var(--p2-bg); color: var(--p2); }
+    .badge-p3, .badge-pass { background: var(--p3-bg); color: var(--p3); }
+    .badge-info { background: rgba(56, 189, 248, 0.14); color: var(--info); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="eyebrow">DTC SEO &amp; GEO Evidence-Gated Audit</div>
+      <h1>E-pig DTC 独立站 SEO &amp; GEO 治理审计报告 (Issue #7)</h1>
+      <div class="meta-bar">
+        <span><strong>Target:</strong> https://e-pig-au-sandbox.netlify.app/au</span>
+        <span><strong>Mode:</strong> DTC Storefront (Next.js 16 App Router)</span>
+        <span><strong>Stack:</strong> Next.js 16.2 · React 19 · Tailwind CSS 4 · Netlify</span>
+        <span><strong>Date:</strong> 2026-12-01</span>
+      </div>
+      <div class="verdict-box">已完成 Issue #7 全链路修复：消除线上 .local 死域名 Canonical 与根级爬虫协议 404 两大 P1 阻塞项，100% 完成商品库去 Koala 化与 Color 个人多平台账号绑定，并补齐 ProductGroup/Offer/BreadcrumbList/FAQPage 结构化数据及 PDP/PLP 选购异议与战略 FAQ。</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="num p1">3</div><div class="lbl">P1 Critical Blockers</div></div>
+      <div class="kpi"><div class="num p2">1</div><div class="lbl">P2 High-ROI Quick Wins</div></div>
+      <div class="kpi"><div class="num p3">5</div><div class="lbl">Verified Healthy Signals</div></div>
+      <div class="kpi"><div class="num">105</div><div class="lbl">Sampled Sitemap URLs</div></div>
+    </div>
+
+    <div class="section">
+      <h2>Pre-Decision Action Plan (P1 → P3)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Priority</th>
+            <th>Owner</th>
+            <th>Finding &amp; Typed Evidence</th>
+            <th>Action &amp; Verification</th>
+            <th>Confidence / Effort</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="badge badge-p1">P1</span></td><td><code>Engineer</code></td><td><strong>线上 Canonical 误指向死域名 https://au.e-pig.local/au</strong><br/><small>[Observed -&gt; Fixed] audit_site.py 实测线上 /au Canonical 为 https://au.e-pig.local/au</small></td><td>新增 server-origin.ts 读取 APP_ORIGIN（及 Netlify URL 兜底），动态输出真实部署 HTTPS Canonical<br/><small><em>Verify:</em> seo.spec.ts &amp; seo-discovery.spec.ts PASS</small></td><td>High / Low</td></tr>
+<tr><td><span class="badge badge-p1">P1</span></td><td><code>Engineer</code></td><td><strong>缺失 /robots.txt、/sitemap.xml 与 /llms.txt 且被市场路由 proxy 308 拦截</strong><br/><small>[Observed -&gt; Fixed] audit_site.py 实测三个根级发现文件均返回 HTTP 404</small></td><td>在 proxy.ts 放行根级发现路径，新增 robots.ts（含 OAI-SearchBot/PerplexityBot/Claude-SearchBot 规则）、sitemap.ts 与 llms.txt/route.ts<br/><small><em>Verify:</em> proxy.spec.ts &amp; seo-discovery.spec.ts &amp; pnpm build PASS</small></td><td>High / Low</td></tr>
+<tr><td><span class="badge badge-p1">P1</span></td><td><code>Operator + Eng</code></td><td><strong>商品 Fixtures 残留源站品牌名且缺少统一外部品牌账号实体绑定</strong><br/><small>[Observed -&gt; Fixed] grep 检出 vendor=&#x27;Koala&#x27;、koala-* slug 与描述商标词</small></td><td>全量清洗 JSON fixtures 与抓取脚本为 E-pig / CloudCell，移除实名 PII，在 Organization/Person sameAs 与页脚绑定 Color 手记、GitHub、小红书、抖音、Storybook<br/><small><em>Verify:</em> catalog.spec.ts &amp; site-footer.spec.tsx PASS</small></td><td>High / Medium</td></tr>
+<tr><td><span class="badge badge-p2">P2</span></td><td><code>Operator + Eng</code></td><td><strong>PDP / PLP 缺少商业结构化参数表、买家异议消除模块、战略 FAQ 与完整电商 Schema</strong><br/><small>[Observed -&gt; Fixed] 原 Product JSON-LD 无 brand/offers/variants，PDP 类目名无回链、无规格 &lt;table&gt;</small></td><td>升级 Product/ProductGroup/Offer/CollectionPage/BreadcrumbList/FAQPage JSON-LD；在 PDP 与 PLP 落地面包屑回链、HTML 规格表、异议证据卡、5 条战略 FAQ 及 /compare 对比工具内链<br/><small><em>Verify:</em> product-detail.spec.tsx &amp; product-list.spec.tsx PASS</small></td><td>High / Medium</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>Dual-Role Handoff (Operator vs. Engineer)</h2>
+      <div class="role-grid">
+        <div class="role-card">
+          <h3>Operator View (Content / Merchandising / TDK)</h3>
+          <ul><li>8 大核心家居类目已配置独立 Meta Description、底部选购空间指南、买家顾虑证据卡（72cm 电梯/门宽通过性、免工具卡扣组装、CloudCell 透气支撑）与 5 条高信息增量 FAQ。</li><li>所有商品名称、URL slug、材质与描述已完成 E-pig 品牌化，同时兼容旧版 koala-* 购物车商品别名。</li><li>站内页脚、JSON-LD 实体与 /llms.txt 已统一挂载 Color 手记、GitHub、小红书、抖音与 Storybook 链接。</li></ul>
+        </div>
+        <div class="role-card">
+          <h3>Engineer View (Code / Schema / Index Controls)</h3>
+          <ul><li>src/proxy.ts 已放行 /robots.txt、/sitemap.xml、/llms.txt，避免市场前缀 308 误拦截。</li><li>src/platform/seo/server-origin.ts 隔离服务端 env 读取，杜绝客户端组件引入服务端环境变量报错。</li><li>已为 /search、筛选排序参数页与 coming-soon 空集合开启 noindex 防索引膨胀；演示评价严格不输出虚假 AggregateRating。</li></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Sitemap URL Inventory</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Directory</th>
+            <th>URL Count</th>
+            <th>Inferred Page Type</th>
+            <th>Representative URL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>/au/products/</code></td><td>90</td><td>PDP / Product Pages</td><td><code>https://e-pig-au-sandbox.netlify.app/au/products/tamarama-modular-sofa</code></td></tr>
+<tr><td><code>/au/collections/</code></td><td>8</td><td>PLP / Collection Pages</td><td><code>https://e-pig-au-sandbox.netlify.app/au/collections/sofas</code></td></tr>
+<tr><td><code>/au/help/</code></td><td>6</td><td>Static / Trust Pages</td><td><code>https://e-pig-au-sandbox.netlify.app/au/help/shipping</code></td></tr>
+<tr><td><code>/au/blog</code></td><td>1</td><td>Blog / Editorial Hub</td><td><code>https://e-pig-au-sandbox.netlify.app/au/blog</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>Detailed Check Matrix (Site, Storefront, Schema &amp; AI Crawlers)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Check</th>
+            <th>Status</th>
+            <th>Evidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Indexability</td><td><strong>Canonical Host Alignment</strong></td><td><span class="badge badge-p3">PASS</span></td><td>APP_ORIGIN resolves to https://e-pig-au-sandbox.netlify.app</td></tr>
+<tr><td>Crawl &amp; AI Bots</td><td><strong>robots.txt + AI Search Crawlers</strong></td><td><span class="badge badge-p3">PASS</span></td><td>Allows Googlebot, Bingbot, OAI-SearchBot, PerplexityBot, Claude-SearchBot; blocks /cart, /checkout, /search, filter params</td></tr>
+<tr><td>Discovery</td><td><strong>XML Sitemap &amp; llms.txt</strong></td><td><span class="badge badge-p3">PASS</span></td><td>Dynamic /sitemap.xml (excludes coming-soon) + /llms.txt catalog &amp; profile index</td></tr>
+<tr><td>Schema &amp; GEO</td><td><strong>ProductGroup / Offer / BreadcrumbList / Organization</strong></td><td><span class="badge badge-p3">PASS</span></td><td>Verified JSON-LD parity with visible HTML specs and honest review policy</td></tr>
+<tr><td>Brand &amp; Entity</td><td><strong>Zero Koala Leaks &amp; Personal Account Binding</strong></td><td><span class="badge badge-p3">PASS</span></td><td>All fixtures vendor=E-pig; 5 external profiles bound via sameAs &amp; rel=&#x27;me noopener&#x27;</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="footer">
+      Generated deterministically via <code>dtc-seo-skill</code> · Evidence levels separated (Observed / Inferred / Unknown) · No fabricated metrics.
+    </div>
+  </div>
+</body>
+</html>

@@ -51,7 +51,9 @@ describe("mock catalog adapter", () => {
       expect(product.description.length).toBeLessThanOrEqual(280);
       expect(product.priceByMarket.sg).toBe(Math.round(product.priceByMarket.au * 0.88));
       expect(product.priceByMarket.us).toBe(Math.round(product.priceByMarket.au * 0.72));
-      expect(product.source.vendor).toBe("Koala");
+      expect(product.source.vendor).toBe("E-pig");
+      expect(product.name).not.toMatch(/\bKoala\b/i);
+      expect(product.description).not.toMatch(/\bKoala\b/i);
     }
   });
 
@@ -150,7 +152,15 @@ describe("mock catalog adapter", () => {
     expect(mockProducts.every((product) => product.id === product.slug)).toBe(true);
     expect(mockProducts.every((product) => product.description.length <= 280)).toBe(true);
     expect(mockProducts.every((product) => product.image.startsWith("https://"))).toBe(true);
-    expect(mockProducts.every((product) => product.source.vendor === "Koala")).toBe(true);
+    expect(mockProducts.every((product) => product.source.vendor === "E-pig")).toBe(true);
+    expect(mockProducts.every((product) => !product.slug.startsWith("koala-"))).toBe(true);
+  });
+
+  it("兼容历史 koala-* 商品 ID 别名查询并返回 E-pig 规范商品", async () => {
+    const product = await auCatalog.getProduct("koala-luxe-mattress");
+    expect(product.id).toBe("epig-luxe-mattress");
+    expect(product.slug).toBe("epig-luxe-mattress");
+    expect(product.name).toBe("E-pig Luxe Mattress");
   });
 
   it("suggest 按名称/类别模糊匹配；空查询返回空结果", async () => {

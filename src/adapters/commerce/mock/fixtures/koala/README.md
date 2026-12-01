@@ -1,8 +1,8 @@
-# Koala catalog fixtures
+# E-pig catalog fixtures (rebranded from public source)
 
-更新日期：2026-07-19
+更新日期：2026-12-01
 
-从 Koala Australia 公开 Shopify JSON（`/collections/all/products.json`，并参考 [sofas-couches](https://au.koala.com/collections/sofas-couches) 等集合语义）筛选的**展示用** mock。不登录、不抓整站 HTML、不下载图片。
+从公开 Shopify JSON（`/collections/all/products.json`）筛选并自动执行品牌脱敏替换（`vendor: "E-pig"`、移除源站品牌名与专有商标）的**展示用** mock。不登录、不抓整站 HTML、不下载图片。
 
 拉取时全库约 **146** 条；再按类目规则分桶，每类最多 **30**。公开目录若本身不足 20 条，会在 Note 标明（非脚本截断错误）。
 
@@ -21,7 +21,7 @@
 
 ## 保留字段
 
-handle/slug、name、category、badge、colour、首图 URL、纯文本 description（≤280）、粗材料、mock 多市场价格、source 元数据。不保留完整 variants / images / tags / HTML。
+去源站品牌化后的 handle/slug、name、category、badge、colour、首图 URL、纯文本 description（≤280）、粗材料、mock 多市场价格、`source.vendor = "E-pig"` 元数据。不保留完整源站 variants / images / tags / HTML。
 
 ## 价格
 
