@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { serverEnvSchema } from "./env";
+import { clientEnvSchema, serverEnvSchema } from "./env";
 
 describe("env schema", () => {
   it("测试环境 MARKET 缺省时回退到 au", () => {
@@ -38,5 +38,12 @@ describe("env schema", () => {
     expect(serverEnvSchema.LOG_LEVEL.parse(undefined)).toBe("info");
     expect(serverEnvSchema.LOG_LEVEL.parse("debug")).toBe("debug");
     expect(() => serverEnvSchema.LOG_LEVEL.parse("verbose")).toThrow();
+  });
+
+  it("validates public GTM container IDs and rejects non-GTM formats", () => {
+    expect(clientEnvSchema.NEXT_PUBLIC_GTM_ID.parse(undefined)).toBeUndefined();
+    expect(clientEnvSchema.NEXT_PUBLIC_GTM_ID.parse("GTM-K3NNHTWS")).toBe("GTM-K3NNHTWS");
+    expect(clientEnvSchema.NEXT_PUBLIC_GTM_ID.parse("disabled")).toBe("disabled");
+    expect(clientEnvSchema.NEXT_PUBLIC_GTM_ID.safeParse("UA-12345").success).toBe(false);
   });
 });
