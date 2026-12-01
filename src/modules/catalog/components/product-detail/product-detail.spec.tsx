@@ -141,4 +141,13 @@ describe("ProductDetail", () => {
     expect(actions.addItem).toHaveBeenCalledWith({ productId: "chair", variantId: "green-3", quantity: 1 });
   });
 
+  it("renders collection breadcrumb link, specification table, objection proofs, and strategic FAQs", () => {
+    show();
+    const crumbLink = screen.getByRole("link", { name: "Armchairs" });
+    expect(crumbLink.getAttribute("href")).toBe("/au/collections/armchairs");
+    expect(screen.getByRole("table")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Open side-by-side spec comparison" }).getAttribute("href")).toBe("/au/compare");
+    expect(screen.getByRole("heading", { name: /Frequently Asked Questions/ })).toBeTruthy();
+  });
+
 });

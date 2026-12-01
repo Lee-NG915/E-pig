@@ -19,12 +19,14 @@ import { withMarketPrefix } from "@/platform/config/market-path";
 import { getCapabilities } from "@/platform/registry";
 import {
   authorProfile,
-  buildCanonicalUrl,
+  buildOrganizationJsonLd,
   buildPageMetadata,
   buildWebSiteJsonLd,
+  defaultDescription,
   jsonLdScriptProps,
   siteName,
 } from "@/platform/seo";
+import { buildRuntimeCanonicalUrl } from "@/platform/seo/server-origin";
 import { Badge } from "@e-pig/happy-dog/components/badge";
 
 // Home 页定域（docs/engineering/page-workflow-guide.md §8 Home）：
@@ -42,10 +44,10 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
   }
   const path = withMarketPrefix(marketParam, "/");
   return buildPageMetadata({
-    title: `${siteName} — Furniture for slower days`,
-    description:
-      "Modular sofas, calm bedrooms and outdoor pieces made for real living — not showrooms.",
-    canonicalUrl: buildCanonicalUrl(marketParam, path),
+    title: `${siteName} — Modular Sofas, Mattresses & Apartment Furniture`,
+    description: defaultDescription,
+    canonicalUrl: buildRuntimeCanonicalUrl(marketParam, path),
+    authors: [{ name: authorProfile.name, url: authorProfile.blogUrl }],
   });
 }
 
@@ -122,20 +124,32 @@ async function HomeJsonLd() {
   await connection();
   const { market } = getCapabilities();
   if (!isMarketId(market.id)) return null;
-  const url = buildCanonicalUrl(market.id, withMarketPrefix(market.id, "/"));
-  const data = buildWebSiteJsonLd({
+  const url = buildRuntimeCanonicalUrl(market.id, withMarketPrefix(market.id, "/"));
+  const person = {
+    name: authorProfile.name,
+    jobTitle: authorProfile.jobTitle,
+    url: authorProfile.blogUrl,
+    sameAs: authorProfile.sameAs,
+  };
+  const website = buildWebSiteJsonLd({
     name: siteName,
     url,
-    description: "Furniture for slower days.",
-    author: {
-      name: authorProfile.name,
-      alternateName: authorProfile.alternateName,
-      jobTitle: authorProfile.jobTitle,
-      url: authorProfile.blogUrl,
-      sameAs: authorProfile.sameAs,
-    },
+    description: defaultDescription,
+    author: person,
   });
-  return <script {...jsonLdScriptProps(data)} />;
+  const organization = buildOrganizationJsonLd({
+    name: siteName,
+    url,
+    description: defaultDescription,
+    sameAs: authorProfile.sameAs,
+    founder: person,
+  });
+  return (
+    <>
+      <script {...jsonLdScriptProps(website)} />
+      <script {...jsonLdScriptProps(organization)} />
+    </>
+  );
 }
 
 function HeaderSkeleton() {

@@ -15,7 +15,7 @@ export type BlogPost = {
 
 export const personalBlog = {
   name: "Color 手记",
-  author: "Dylan (Color)",
+  author: "Color",
   url: "https://lee-ng915.github.io/cBlog/",
   aboutUrl: "https://lee-ng915.github.io/cBlog/about/",
   hubUrl: "https://lee-ng915.github.io/cBlog/posts/engineering-practice-hub/",

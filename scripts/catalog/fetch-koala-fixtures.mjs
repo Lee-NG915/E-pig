@@ -188,6 +188,18 @@ function priceByMarket(au) {
   };
 }
 
+function rebrandText(value) {
+  return String(value)
+    .replace(/\bKoala's\b/g, "E-pig's")
+    .replace(/\bKoala\b/gi, "E-pig")
+    .replace(/\bKloudcell\b/gi, "CloudCell");
+}
+
+function rebrandHandle(handle) {
+  const clean = String(handle).trim();
+  return clean.startsWith("koala-") ? `epig-${clean.slice("koala-".length)}` : clean;
+}
+
 function toFixture(product, collection, category, scrapedAt) {
   const variant = product.variants?.[0];
   const rawPrice = variant?.price;
@@ -210,14 +222,17 @@ function toFixture(product, collection, category, scrapedAt) {
   }
 
   const tags = tagsOf(product);
-  const description = descriptionOf(product.body_html);
+  const rawDescription = rebrandText(descriptionOf(product.body_html));
+  const description =
+    rawDescription.length <= 280 ? rawDescription : `${rawDescription.slice(0, 279).trimEnd()}…`;
   const badge = badgeOf(tags);
   const compareAt = Number(variant?.compare_at_price);
+  const normalizedHandle = rebrandHandle(product.handle);
 
   return {
-    id: product.handle,
-    slug: product.handle,
-    name: product.title,
+    id: normalizedHandle,
+    slug: normalizedHandle,
+    name: rebrandText(product.title),
     category,
     ...(badge ? { badge } : {}),
     colour: colourOf(product),
@@ -228,7 +243,7 @@ function toFixture(product, collection, category, scrapedAt) {
     ...(Number.isFinite(compareAt) && compareAt > 0
       ? { compareAtByMarket: priceByMarket(Math.round(compareAt)) }
       : {}),
-    source: { vendor: "Koala", collection, scrapedAt },
+    source: { vendor: "E-pig", collection, scrapedAt },
   };
 }
 

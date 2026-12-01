@@ -62,7 +62,9 @@ export const env = createEnv({
     GITHUB_CLIENT_SECRET: process.env.GITHUB_CLIENT_SECRET,
     GITHUB_OAUTH_REDIRECT_URL: process.env.GITHUB_OAUTH_REDIRECT_URL,
     CONSUMER_SESSION_SECRET: process.env.CONSUMER_SESSION_SECRET,
-    APP_ORIGIN: process.env.APP_ORIGIN,
+    APP_ORIGIN:
+      process.env.APP_ORIGIN ||
+      (process.env.URL?.startsWith("https://") ? process.env.URL.replace(/\/$/, "") : undefined),
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
   },

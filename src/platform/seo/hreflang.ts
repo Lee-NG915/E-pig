@@ -12,6 +12,13 @@ function primaryHost(market: Market): string {
   return market.hosts[0];
 }
 
+function normalizePublicOrigin(publicOrigin?: string): string | null {
+  if (!publicOrigin) return null;
+  const trimmed = publicOrigin.trim().replace(/\/$/, "");
+  if (!trimmed.startsWith("https://")) return null;
+  return trimmed;
+}
+
 /**
  * Build hreflang candidates for every locale of every registered market.
  * Unknown hosts are never invented — only registry hosts are emitted.
@@ -34,8 +41,20 @@ export function buildHreflangAlternates(path = "/"): HreflangAlternate[] {
   return alternates;
 }
 
-export function buildCanonicalUrl(marketId: MarketId, path = "/"): string {
-  const market = markets[marketId];
+export function resolveSiteOrigin(
+  marketId: MarketId,
+  publicOrigin?: string,
+): string {
+  const explicit = normalizePublicOrigin(publicOrigin);
+  if (explicit) return explicit;
+  return `https://${primaryHost(markets[marketId])}`;
+}
+
+export function buildCanonicalUrl(
+  marketId: MarketId,
+  path = "/",
+  publicOrigin?: string,
+): string {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  return `https://${primaryHost(market)}${normalizedPath}`;
+  return `${resolveSiteOrigin(marketId, publicOrigin)}${normalizedPath}`;
 }

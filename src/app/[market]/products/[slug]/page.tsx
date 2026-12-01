@@ -8,18 +8,21 @@ import { isAppError } from "@/core/errors/errors";
 import { CartMarketProvider } from "@/modules/cart/components/cart-market-context/cart-market-context";
 import { CartSheetMount } from "@/modules/cart/components/cart-sheet-mount/cart-sheet-mount";
 import { ProductDetail } from "@/modules/catalog/components/product-detail/product-detail";
+import { categoryToCollectionHandle, getCategorySeoGeoProfile } from "@/modules/catalog/lib/seo-geo-copy";
 import { SiteFooter } from "@/modules/content/components/site-footer/site-footer";
 import { SiteHeader } from "@/modules/content/components/site-header/site-header";
 import { isMarketId } from "@/platform/config/markets";
 import { withMarketPrefix } from "@/platform/config/market-path";
 import { getCapabilities } from "@/platform/registry";
 import {
-  buildCanonicalUrl,
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
   buildPageMetadata,
   buildProductJsonLd,
   jsonLdScriptProps,
   siteName,
 } from "@/platform/seo";
+import { buildRuntimeCanonicalUrl } from "@/platform/seo/server-origin";
 
 type ProductPageProps = {
   params: Promise<{ market: string; slug: string }>;
@@ -37,9 +40,9 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   try {
     const product = await catalog.getProduct(slug);
     return buildPageMetadata({
-      title: `${product.name} | ${siteName}`,
+      title: `${product.name} — ${product.category} | ${siteName}`,
       description: product.description,
-      canonicalUrl: buildCanonicalUrl(
+      canonicalUrl: buildRuntimeCanonicalUrl(
         marketParam,
         withMarketPrefix(marketParam, `/products/${product.slug}`),
       ),
@@ -52,7 +55,6 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   }
 }
 
-/** request-time 边界：解析当前 market 并挂载站点 header + 单一购物车抽屉。 */
 async function MarketChrome() {
   await connection();
   const { market } = getCapabilities();
@@ -65,7 +67,6 @@ async function MarketChrome() {
   );
 }
 
-/** request-time PDP 数据边界：params 与商品数据在 Suspense 内解析。 */
 async function ProductDetailSection({
   params,
   searchParams,
@@ -86,29 +87,83 @@ async function ProductDetailSection({
     throw error;
   }
 
+  const productUrl = buildRuntimeCanonicalUrl(
+    market.id,
+    withMarketPrefix(market.id, `/products/${product.slug}`),
+  );
+  const collectionHandle = categoryToCollectionHandle(product.category);
+  const collectionUrl = buildRuntimeCanonicalUrl(
+    market.id,
+    withMarketPrefix(market.id, `/collections/${collectionHandle}`),
+  );
+  const homeUrl = buildRuntimeCanonicalUrl(
+    market.id,
+    withMarketPrefix(market.id, "/"),
+  );
+  const seoProfile = getCategorySeoGeoProfile(product.category);
+
   const jsonLd = isMarketId(market.id)
     ? buildProductJsonLd({
         name: product.name,
         description: product.description,
         imageUrl: product.gallery[0]?.src ?? product.image,
-        sku: product.id,
-        url: buildCanonicalUrl(
-          market.id,
-          withMarketPrefix(market.id, `/products/${product.slug}`),
-        ),
+        sku: product.variants[0]?.sku ?? product.id,
+        url: productUrl,
+        category: product.category,
+        materials: product.materials,
+        offer: {
+          price: product.price.amount,
+          priceCurrency: product.price.currency,
+          availability: product.availability,
+          url: productUrl,
+          sku: product.variants[0]?.sku ?? product.id,
+        },
+        ...(product.variants.length > 1
+          ? {
+              variants: product.variants.map((v) => ({
+                name: `${product.name} — ${v.label}`,
+                sku: v.sku,
+                imageUrl: v.image,
+                price: v.price.amount,
+                priceCurrency: v.price.currency,
+                availability: v.availability,
+                url: `${productUrl}?variant=${encodeURIComponent(v.id)}`,
+              })),
+            }
+          : {}),
       })
     : null;
 
+  const breadcrumbJsonLd = isMarketId(market.id)
+    ? buildBreadcrumbJsonLd([
+        { name: "Home", url: homeUrl },
+        { name: product.category, url: collectionUrl },
+        { name: product.name, url: productUrl },
+      ])
+    : null;
+
+  const faqJsonLd = isMarketId(market.id) ? buildFaqJsonLd(seoProfile.faqs) : null;
+
   let bundleCompanion;
   if (product.bundleCompanionId) {
-    try { bundleCompanion = await catalog.getProduct(product.bundleCompanionId); }
-    catch (error) { if (!isAppError(error) || error.kind !== "not_found") throw error; }
+    try {
+      bundleCompanion = await catalog.getProduct(product.bundleCompanionId);
+    } catch (error) {
+      if (!isAppError(error) || error.kind !== "not_found") throw error;
+    }
   }
 
   return (
     <CartMarketProvider market={{ id: market.id, currency: market.currency }}>
       {jsonLd ? <script {...jsonLdScriptProps(jsonLd)} /> : null}
-      <ProductDetail key={`${product.id}:${JSON.stringify(variant)}`} product={product} initialVariantId={variant} bundleCompanion={bundleCompanion} />
+      {breadcrumbJsonLd ? <script {...jsonLdScriptProps(breadcrumbJsonLd)} /> : null}
+      {faqJsonLd ? <script {...jsonLdScriptProps(faqJsonLd)} /> : null}
+      <ProductDetail
+        key={`${product.id}:${JSON.stringify(variant)}`}
+        product={product}
+        initialVariantId={variant}
+        bundleCompanion={bundleCompanion}
+      />
     </CartMarketProvider>
   );
 }

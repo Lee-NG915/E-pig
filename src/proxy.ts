@@ -6,10 +6,18 @@ import { planMarketPath } from "@/platform/config/market-path";
  * 网络边界：只做市场路径规范化（redirect），不建 cart、不取商品、不做认证。
  * 决策逻辑在 planMarketPath 纯函数中，便于单测。
  */
+const ROOT_DISCOVERY_PATHS = new Set(["/robots.txt", "/sitemap.xml", "/llms.txt"]);
+
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  // API routes enforce market + cookie ownership themselves; webhooks must not redirect.
-  if (pathname === "/api" || pathname.startsWith("/api/")) return NextResponse.next();
+  // API routes and root crawler discovery files bypass market prefix redirects.
+  if (
+    pathname === "/api" ||
+    pathname.startsWith("/api/") ||
+    ROOT_DISCOVERY_PATHS.has(pathname)
+  ) {
+    return NextResponse.next();
+  }
   // Deployment tooling imports this bundle before request env is available.
   // Public requests still require the validated runtime market; no build default.
   const { env } = await import("@/platform/config/env");

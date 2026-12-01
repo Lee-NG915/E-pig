@@ -167,7 +167,14 @@ export function createMockCatalogAdapter({ market }: { market: Market }): Catalo
     },
 
     async getProduct(id: string): Promise<ProductDetail> {
-      const record = mockProducts.find((product) => product.id === id || product.slug === id);
+      const normalizedId = id.startsWith("koala-") ? `epig-${id.slice("koala-".length)}` : id;
+      const record = mockProducts.find(
+        (product) =>
+          product.id === id ||
+          product.slug === id ||
+          product.id === normalizedId ||
+          product.slug === normalizedId,
+      );
       if (!record) {
         throw new AppError("not_found", `Product not found: ${id}`);
       }

@@ -171,4 +171,11 @@ describe("ProductList", () => {
     expect(screen.getByRole("link", { name: /Choose options/ }).getAttribute("href")).toBe("/au/products/alto-modular-sofa?variant=oat");
     expect(screen.getByText("$2,990")).toBeTruthy();
   });
+
+  it("renders below-the-grid selection guide, strategic FAQs, and comparison internal link", () => {
+    renderList();
+    expect(screen.getByRole("heading", { name: /Buying & Space Planning Guide/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Compare dimensions/ }).getAttribute("href")).toBe("/au/compare");
+    expect(screen.getByText("Frequently Asked Questions")).toBeTruthy();
+  });
 });

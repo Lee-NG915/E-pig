@@ -7,7 +7,7 @@
     "badge": "Bestseller",
     "colour": "Bronzed Aussie",
     "image": "https://cdn.shopify.com/s/files/1/0643/6136/5640/files/ByronSB_3rdG_Currawong_Grey_8_18984a99-b0de-4c48-8d31-ba8caf933274.png?v=1739506579",
-    "description": "The Byron Sofa Bed [3rd Gen] is a sofa bed with a FlipBed design that converts from sofa to bed in seconds with no clunky mechanisms. It features a Kloudcell sleep surface for responsive, pressure-relieving support, deep plush seats for everyday lounging, and CertiPUR-US certifie",
+    "description": "The Byron Sofa Bed [3rd Gen] is a sofa bed with a FlipBed design that converts from sofa to bed in seconds with no clunky mechanisms. It features a CloudCell sleep surface for responsive, pressure-relieving support, deep plush seats for everyday lounging, and CertiPUR-US certifie",
     "materials": [],
     "priceByMarket": {
       "au": 2390,
@@ -15,7 +15,7 @@
       "us": 1721
     },
     "source": {
-      "vendor": "Koala",
+      "vendor": "E-pig",
       "collection": "sofa-beds",
       "scrapedAt": "2026-07-19T09:30:29.695Z"
     }
@@ -27,7 +27,7 @@
     "category": "Sofa Beds",
     "colour": "Blush Sunset (Standard)",
     "image": "https://cdn.shopify.com/s/files/1/0643/6136/5640/files/049acebef94e638933397232f2a16c15.png?v=1725499353",
-    "description": "The Byron Sofa Bed [2nd Gen] is a sofa bed featuring a Kloudcell mattress topper for comfortable overnight sleep and a breathable platform base. It offers deep plush seats for everyday lounging and converts to a bed for guests. It comes with a 5-year warranty and Koala's 120-day ",
+    "description": "The Byron Sofa Bed [2nd Gen] is a sofa bed featuring a CloudCell mattress topper for comfortable overnight sleep and a breathable platform base. It offers deep plush seats for everyday lounging and converts to a bed for guests. It comes with a 5-year warranty and E-pig's 120-day ",
     "materials": [],
     "priceByMarket": {
       "au": 2290,
@@ -35,20 +35,20 @@
       "us": 1649
     },
     "source": {
-      "vendor": "Koala",
+      "vendor": "E-pig",
       "collection": "sofa-beds",
       "scrapedAt": "2026-07-19T09:30:29.695Z"
     }
   },
   {
-    "id": "koala-sofa-bed",
-    "slug": "koala-sofa-bed",
-    "name": "Koala Sofa Bed [4th Gen]",
+    "id": "epig-sofa-bed",
+    "slug": "epig-sofa-bed",
+    "name": "E-pig Sofa Bed [4th Gen]",
     "category": "Sofa Beds",
     "badge": "Bestseller",
     "colour": "Australia 01 (Pantone)",
     "image": "https://cdn.shopify.com/s/files/1/0643/6136/5640/files/KSB_4G_CS_Q_9.png?v=1756260460",
-    "description": "The Koala Sofa Bed [4th Gen] is a sofa bed that converts from deep-seat sofa to full-size bed in seconds. It features 60 cm deep seats, an angled backrest with lumbar support, and an integrated Kloudcell topper for mattress-like sleep. The frame is 100% FSC certified poplar plywo",
+    "description": "The E-pig Sofa Bed [4th Gen] is a sofa bed that converts from deep-seat sofa to full-size bed in seconds. It features 60 cm deep seats, an angled backrest with lumbar support, and an integrated CloudCell topper for mattress-like sleep. The frame is 100% FSC certified poplar plywo",
     "materials": [],
     "priceByMarket": {
       "au": 2590,
@@ -56,20 +56,20 @@
       "us": 1865
     },
     "source": {
-      "vendor": "Koala",
+      "vendor": "E-pig",
       "collection": "sofa-beds",
       "scrapedAt": "2026-07-19T09:30:29.695Z"
     }
   },
   {
-    "id": "koala-sofa-bed-3rd-gen",
-    "slug": "koala-sofa-bed-3rd-gen",
-    "name": "Koala Sofa Bed [3rd Gen]",
+    "id": "epig-sofa-bed-3rd-gen",
+    "slug": "epig-sofa-bed-3rd-gen",
+    "name": "E-pig Sofa Bed [3rd Gen]",
     "category": "Sofa Beds",
     "badge": "Bestseller",
     "colour": "Gum Leaf",
     "image": "https://cdn.shopify.com/s/files/1/0643/6136/5640/files/e5c15fb06f827e390777e02e55a26c87.png?v=1734316893",
-    "description": "The Koala Sofa Bed [3rd Gen] converts from sofa to full-size bed and features CertiPUR-US certified polyurethane foam cushioning wrapped in polyester wadding. Fabric options include textured jacquard pile (100% polyester) and luxe demi boucle (70% polyester, 30% recycled polyeste",
+    "description": "The E-pig Sofa Bed [3rd Gen] converts from sofa to full-size bed and features CertiPUR-US certified polyurethane foam cushioning wrapped in polyester wadding. Fabric options include textured jacquard pile (100% polyester) and luxe demi boucle (70% polyester, 30% recycled polyeste",
     "materials": [
       "Polyester",
       "Foam",
@@ -81,20 +81,20 @@
       "us": 1577
     },
     "source": {
-      "vendor": "Koala",
+      "vendor": "E-pig",
       "collection": "sofa-beds",
       "scrapedAt": "2026-07-19T09:30:29.695Z"
     }
   },
   {
-    "id": "koala-sofa-bed-pantone",
-    "slug": "koala-sofa-bed-pantone",
-    "name": "Koala Sofa Bed [4th Gen]",
+    "id": "epig-sofa-bed-pantone",
+    "slug": "epig-sofa-bed-pantone",
+    "name": "E-pig Sofa Bed [4th Gen]",
     "category": "Sofa Beds",
     "badge": "Bestseller",
     "colour": "Australia 01 (Pantone)",
     "image": "https://cdn.shopify.com/s/files/1/0643/6136/5640/files/KSB_4G_Pantone_OB_K_5.webp?v=1783297119",
-    "description": "The Koala Sofa Bed [4th Gen] is a sofa bed that converts from deep-seat sofa to full-size bed in seconds. It features 60 cm deep seats, an angled backrest with lumbar support, and an integrated Kloudcell topper for mattress-like sleep. The frame is 100% FSC certified poplar plywo",
+    "description": "The E-pig Sofa Bed [4th Gen] is a sofa bed that converts from deep-seat sofa to full-size bed in seconds. It features 60 cm deep seats, an angled backrest with lumbar support, and an integrated CloudCell topper for mattress-like sleep. The frame is 100% FSC certified poplar plywo",
     "materials": [],
     "priceByMarket": {
       "au": 2590,
@@ -102,7 +102,7 @@
       "us": 1865
     },
     "source": {
-      "vendor": "Koala",
+      "vendor": "E-pig",
       "collection": "sofa-beds",
       "scrapedAt": "2026-07-19T09:30:29.695Z"
     }
@@ -110,12 +110,12 @@
   {
     "id": "playtime-sofa-bed",
     "slug": "playtime-sofa-bed",
-    "name": "Koala x Bluey Playtime Sofa Bed",
+    "name": "E-pig x Bluey Playtime Sofa Bed",
     "category": "Sofa Beds",
     "badge": "New",
     "colour": "Potoroo",
     "image": "https://cdn.shopify.com/s/files/1/0643/6136/5640/files/KSB_BLUEY_P_Q_12.png?v=1759895196",
-    "description": "The Koala x Bluey Playtime Sofa Bed is a kids-friendly sofa bed featuring exclusive Bluey artwork and a simple forward-fold design that flips from cushy sofa to a snuggly sleep cubby with no clunky mechanisms. It includes an integrated Kloudcell topper, exclusive Bluey frame deta",
+    "description": "The E-pig x Bluey Playtime Sofa Bed is a kids-friendly sofa bed featuring exclusive Bluey artwork and a simple forward-fold design that flips from cushy sofa to a snuggly sleep cubby with no clunky mechanisms. It includes an integrated CloudCell topper, exclusive Bluey frame deta",
     "materials": [],
     "priceByMarket": {
       "au": 2490,
@@ -123,7 +123,7 @@
       "us": 1793
     },
     "source": {
-      "vendor": "Koala",
+      "vendor": "E-pig",
       "collection": "sofa-beds",
       "scrapedAt": "2026-07-19T09:30:29.695Z"
     }
@@ -136,7 +136,7 @@
     "badge": "Bestseller",
     "colour": "Vanilla",
     "image": "https://cdn.shopify.com/s/files/1/0643/6136/5640/files/SOFABED_WOODLAND_QUEEN_5_1.webp?v=1727274550",
-    "description": "The OG Sofa Bed is Koala's original sofa bed design, built for everyday comfort and overnight guests. It features CertiPUR-US certified polyurethane foam with a support layer and comfort layer wrapped in polyester wadding. The fabric is a soft-touch blend of 88% polyester and 12%",
+    "description": "The OG Sofa Bed is E-pig's original sofa bed design, built for everyday comfort and overnight guests. It features CertiPUR-US certified polyurethane foam with a support layer and comfort layer wrapped in polyester wadding. The fabric is a soft-touch blend of 88% polyester and 12%",
     "materials": [
       "Polyester",
       "Foam",
@@ -148,7 +148,7 @@
       "us": 1217
     },
     "source": {
-      "vendor": "Koala",
+      "vendor": "E-pig",
       "collection": "sofa-beds",
       "scrapedAt": "2026-07-19T09:30:29.695Z"
     }
@@ -160,7 +160,7 @@
     "category": "Sofa Beds",
     "colour": "Limestone",
     "image": "https://cdn.shopify.com/s/files/1/0643/6136/5640/files/ec318943fd1dd7d7dd3fb5d257d57dd1.png?v=1725501151",
-    "description": "The Stunner Sofa Bed is a raised-platform sofa bed that converts from sofa to bed in 6 seconds. It features an integrated Kloudcell topper for mattress-like sleep comfort, with CertiPUR-US certified polyurethane foam cushioning. The frame is plywood with birch veneer and mixed FS",
+    "description": "The Stunner Sofa Bed is a raised-platform sofa bed that converts from sofa to bed in 6 seconds. It features an integrated CloudCell topper for mattress-like sleep comfort, with CertiPUR-US certified polyurethane foam cushioning. The frame is plywood with birch veneer and mixed FS",
     "materials": [
       "Plywood",
       "Foam"
@@ -171,7 +171,7 @@
       "us": 1649
     },
     "source": {
-      "vendor": "Koala",
+      "vendor": "E-pig",
       "collection": "sofa-beds",
       "scrapedAt": "2026-07-19T09:30:29.695Z"
     }
@@ -195,7 +195,7 @@
       "us": 2369
     },
     "source": {
-      "vendor": "Koala",
+      "vendor": "E-pig",
       "collection": "sofa-beds",
       "scrapedAt": "2026-07-19T09:30:29.695Z"
     }
@@ -219,7 +219,7 @@
       "us": 2369
     },
     "source": {
-      "vendor": "Koala",
+      "vendor": "E-pig",
       "collection": "sofa-beds",
       "scrapedAt": "2026-07-19T09:30:29.695Z"
     }

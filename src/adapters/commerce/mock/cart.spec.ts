@@ -128,7 +128,7 @@ describe("mock cart adapter", () => {
     await expect(
       cart.addItem(
         created.id,
-        { productId: "koala-luxe-mattress", variantId: "koala-luxe-mattress-default", quantity: 1 },
+        { productId: "epig-luxe-mattress", variantId: "epig-luxe-mattress-default", quantity: 1 },
         { idempotencyKey: "reused-key" },
       ),
     ).rejects.toMatchObject({ kind: "conflict" });
@@ -165,7 +165,7 @@ describe("mock cart adapter", () => {
     const created = await cart.createCart({ idempotencyKey: "op-update" });
     const withLine = await cart.addItem(
       created.id,
-      { productId: "koala-luxe-mattress", variantId: "koala-luxe-mattress-default", quantity: 2 },
+      { productId: "epig-luxe-mattress", variantId: "epig-luxe-mattress-default", quantity: 2 },
       { idempotencyKey: "u1" },
     );
 
